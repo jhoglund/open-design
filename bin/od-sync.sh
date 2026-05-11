@@ -95,12 +95,26 @@ fi
 
 AFTER_SHA="$(git rev-parse "$BRANCH")"
 
-if [[ "$BEFORE_SHA" == "$AFTER_SHA" ]]; then
-  log "no changes after rebase (no-op)."
+# Decide whether to push: compare local to the origin's view of this branch,
+# not to the pre-rebase local SHA. A no-op rebase can still leave the local
+# branch ahead of origin (e.g. local commits made between syncs).
+ORIGIN_REF="$ORIGIN_REMOTE/$BRANCH"
+if git show-ref --verify --quiet "refs/remotes/$ORIGIN_REF"; then
+  ORIGIN_SHA="$(git rev-parse "$ORIGIN_REF")"
+else
+  ORIGIN_SHA=""
+fi
+
+if [[ -n "$ORIGIN_SHA" && "$AFTER_SHA" == "$ORIGIN_SHA" ]]; then
+  log "$BRANCH already matches $ORIGIN_REF — nothing to push."
   exit 0
 fi
 
 log "pushing $BRANCH to $ORIGIN_REMOTE with --force-with-lease..."
 git push --force-with-lease "$ORIGIN_REMOTE" "$BRANCH"
 
-log "done. $BRANCH: $BEFORE_SHA -> $AFTER_SHA (now tracks $UPSTREAM_REF)."
+if [[ "$BEFORE_SHA" == "$AFTER_SHA" ]]; then
+  log "done. $BRANCH unchanged locally; only origin was updated (now at $AFTER_SHA)."
+else
+  log "done. $BRANCH: $BEFORE_SHA -> $AFTER_SHA (now tracks $UPSTREAM_REF)."
+fi
