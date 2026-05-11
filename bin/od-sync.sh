@@ -46,8 +46,8 @@ if ! git show-ref --verify --quiet "refs/heads/$BRANCH"; then
   die "local branch '$BRANCH' does not exist. Create it with: git checkout -b $BRANCH $UPSTREAM_REMOTE/$UPSTREAM_BRANCH"
 fi
 
-if [[ -n "$(git status --porcelain)" ]]; then
-  die "working tree is dirty. Commit or stash your changes before syncing."
+if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
+  die "working tree has uncommitted tracked changes. Commit or stash before syncing."
 fi
 
 if [[ -d .git/rebase-merge || -d .git/rebase-apply ]]; then
