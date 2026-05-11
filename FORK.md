@@ -17,21 +17,22 @@ Two git remotes, distinct roles:
 
 | Remote | URL | Role |
 |---|---|---|
-| `origin` | `git@github.com:jonashoglund/open-design.git` | Personal fork. Holds `main` (mirror of upstream) and `feat/project-path` (the patch). |
-| `upstream` | `git@github.com:nexu-io/open-design.git` | Read-only source of truth. Never pushed to. |
+| `origin` | `https://github.com/jhoglund/open-design.git` | Personal fork. `main` mirrors `upstream/main` plus this fork's meta files (`FORK.md`, `docs/fork/`, `bin/od-sync.sh`). `feat/project-path` branches from `main` and carries the patch. |
+| `upstream` | `https://github.com/nexu-io/open-design.git` | Read-only source of truth. Never pushed to. |
 
-> **Note on the fork URL.** This assumes the GitHub username `jonashoglund`. If your fork is owned by a different user or org, update both remotes with `git remote set-url` and search-replace the URL in this file and in `bin/od-sync.sh`.
+> **Note on the fork URL.** This assumes the GitHub username `jhoglund` and HTTPS (matching `gh auth`'s default). If your fork lives elsewhere, or you prefer SSH, update both remotes with `git remote set-url` and search-replace the URL in this file and in `bin/od-sync.sh`.
 
 ### One-time setup (after creating the fork on GitHub)
 
 ```bash
 cd ~/dev/open-design
+gh repo fork nexu-io/open-design --remote=false --clone=false
 git remote rename origin upstream
-git remote add origin git@github.com:jonashoglund/open-design.git
+git remote add origin https://github.com/jhoglund/open-design.git
 git fetch --all
-git checkout -b feat/project-path upstream/main
-git push -u origin feat/project-path
+git checkout -b feat/project-path main
 git push -u origin main
+git push -u origin feat/project-path
 ```
 
 After this, `git remote -v` should show both remotes as described in the table above.

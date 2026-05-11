@@ -5,8 +5,8 @@
 # pushes to origin with --force-with-lease. Halts cleanly on conflicts.
 #
 # Expected remotes (see FORK.md):
-#   origin   -> personal fork  (default assumed: git@github.com:jonashoglund/open-design.git)
-#   upstream -> nexu-io/open-design
+#   origin   -> personal fork  (default assumed: https://github.com/jhoglund/open-design.git)
+#   upstream -> nexu-io/open-design (https://github.com/nexu-io/open-design.git)
 #
 # Usage:
 #   ./bin/od-sync.sh                       # sync the default branch
